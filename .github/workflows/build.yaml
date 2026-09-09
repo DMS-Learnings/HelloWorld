@@ -1,0 +1,25 @@
+# act -P ubuntu-latest=fedora:latest --pull=false --container-architecture linux/arm64
+
+name: 'Run HelloWorld and More'
+
+on: workflow_dispatch
+
+defaults:
+  run:
+    shell: bash
+    working-directory: .
+
+
+jobs:
+  build:
+    name: testing a job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo dnf install -y java-latest-openjdk gradle
+
+      - name: build
+        run: |
+          gradle build
+  
