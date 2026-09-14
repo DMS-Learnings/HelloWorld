@@ -82,7 +82,7 @@ jobs:
     #   options: --cpus 1
 
 
-  test-matrix:
+    # test-matrix:
     # continue-on-error: false
     # strategy:
     #   fail-fast: false
@@ -101,15 +101,15 @@ jobs:
     #       - first: Boby
     #         last: Smith
 
-    name: Test Matrix
+  Test-Matrix:
     runs-on: ubuntu-latest
     env: 
       name: "Damn Intel"
       file: "On Fire"
       line: "1" 
       endLine: "End of the line"
-      title: "This is a title"
       message: "Tesing this message"
+
 
     steps:
       - name: Checkout Repository Code
