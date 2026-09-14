@@ -1,0 +1,22 @@
+name: 'Hello World Action'
+description: 'A simple action that displays Hello World'
+
+inputs:
+  last_name:
+    description: 'last name'
+    required: true
+    default: 'NOT ME LAST'
+
+  first_name:
+    description: 'first name'
+    required: true
+    default: 'NOT ME FIRST'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Print Hello World
+      shell: bash
+      run: |
+          echo "First name: ${{ inputs.first_name }}"
+          echo "Last name: ${{ inputs.last_name }}"

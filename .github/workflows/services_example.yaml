@@ -1,0 +1,49 @@
+name: Explore Service Containers with Volumes
+
+on: [workflow_dispatch]
+
+jobs:
+  test-services:
+    runs-on: ubuntu-latest
+
+    services:
+      nginx:
+        image: nginx
+        ports:
+          - 8080:80
+        # Mount a directory from the host VM runner into the Nginx container
+        volumes:
+          - ${{ github.workspace }}/site-data:/usr/share/nginx/html
+      redis:
+        image: redis
+        ports:
+          - 6379/tcp
+
+    steps:
+      # Step 1: Create the directory on the host VM runner before Nginx needs it
+      - name: Create Shared Directory
+        run: mkdir -p ${{ github.workspace }}/site-data
+
+      # Step 2: Write data from a step onto the host disk
+      - name: Write Custom Web Page
+        run: |
+          echo "<h1>Hello from a GHA Step! This data is shared via a volume.</h1>" > ${{ github.workspace }}/site-data/index.html
+          chmod 755 ${{ github.workspace }}/site-data
+          chmod 644 ${{ github.workspace }}/site-data/index.html
+
+      # Step 3: Print the connection details
+      - name: Print Service Ports
+        run: |
+          echo "Redis available on 127.0.0.1:${{ job.services.redis.ports['6379'] }}"
+          echo "Nginx available on 127.0.0.1:${{ job.services.nginx.ports['80'] }}"
+
+      # Step 4: Verify Nginx serves the file created by the step
+      - name: Verify Nginx reads shared volume data
+        run: |
+          curl --retry 5 --retry-connrefused http://127.0.0.1:8080
+
+      # Step 5: Verify Redis is still reachable
+      - name: Verify Redis is reachable
+        run: |
+          echo "PING" | nc -w 5 127.0.0.1 ${{ job.services.redis.ports['6379'] }}
+
