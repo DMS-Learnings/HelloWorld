@@ -13,7 +13,7 @@ jobs:
         run: |
           echo "This is a sample file for artifact upload." > sample.txt
       - name: Upload Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: sample-artifact 
           path: sample.txt
