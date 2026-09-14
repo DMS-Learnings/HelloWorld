@@ -2,7 +2,7 @@
 # act -P ubuntu-latest=catthehacker/ubuntu:full-22.04 --pull=false --container-architecture linux/arm64 --reuse
 # docker pull catthehacker/ubuntu:full-22.04
 
-name: "Run HelloWorld and More"
+name: "build.yaml - Testing"
 
 on: workflow_dispatch
 
@@ -113,7 +113,7 @@ jobs:
 
     steps:
       - name: Checkout Repository Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: testing workflow commands   
         run: | 
@@ -143,13 +143,28 @@ jobs:
           echo 'EOF' >> "$GITHUB_ENV"
           }
           echo "FILE $JSON_RESPONSE"
-          echo "This is step 1" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Simulate and Use GITHUB_ARTIFACTS
+        run: |
+          # 1. Create a dummy text file inside the runner
+          touch /tmp/mock_artifacts.txt
+          
+          # 2. Export its path to the environment variable
+          export GITHUB_ARTIFACTS="/tmp/mock_artifacts.txt"
+          
+          # 3. Run your command
+          echo "dist/my-binary" >> "$GITHUB_ARTIFACTS"
+          
+          # 4. Read it back to verify it worked locally
+          echo "--- Contents of Mock Environment File ---"
+          cat "$GITHUB_ARTIFACTS"
+          echo "$GITHUB_ARTIFACTS"
+
 
       - name: Use that secret output (protected by a mask)
         run: |
           echo "the secret number is ${{ steps.sets-a-secret.outputs.secret-number }}"
-          echo "This is step 2 " >> "$GITHUB_STEP_SUMMARY"
-
+  
       - name: Testing a secret 
         run: | 
           GENERATED_SECRET=$((RANDOM))
