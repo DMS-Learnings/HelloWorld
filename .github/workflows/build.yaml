@@ -108,7 +108,7 @@ jobs:
       file: "On Fire"
       line: "1"
       endLine: "End of the line"
-      message: "Tesing this message"
+      testmessage: "Testing this message"
 
     steps:
       - name: Checkout Repository Code
@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository Code
-        uses: actions/checkout@v4 # <-- CRITICAL: Without this, the container stays empty!
+        uses: actions/checkout@v5
 
       - name: Print Hello World
         shell: bash
