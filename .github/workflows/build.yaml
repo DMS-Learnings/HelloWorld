@@ -103,10 +103,57 @@ jobs:
 
     name: Test Matrix
     runs-on: ubuntu-latest
+    env: 
+      name: "Damn Intel"
+      file: "On Fire"
+      line: "1" 
+      endLine: "End of the line"
+      title: "This is a title"
+      message: "Tesing this message"
 
     steps:
       - name: Checkout Repository Code
         uses: actions/checkout@v4
+
+      - name: testing workflow commands   
+        run: | 
+          echo "::group::Testing workflow commands"
+          echo "::warning file=${{env.file}},line=${{env.line}},endLine=${{env.endLine}},title=${{env.title}}::${{env.message}}"
+          echo "::error file=${{env.file}},line=${{env.line}},endLine=${{env.endLine}},title=${{env.title}}::${{env.message}}"
+          echo "::failure file=$file,line=${{env.line}},endLine=${{env.endLine}},title=${{env.title}}::${{env.message}}"
+          echo "::add-mask::$file"
+          echo "::endgroup::"
+
+      - name: Generate, mask, and output a secret
+        run: |
+           the_secret=$((RANDOM))
+           echo "::add-mask::$the_secret"
+           echo "secret-number=$the_secret" >> "$GITHUB_OUTPUT"
+
+      - name: Set the value in bash
+        id: step_one
+        run: |
+          {
+          # 1. Download the site quietly directly into a temporary file
+          curl -sS -L https://sfgate.com -o webpage_temp.html
+
+          # 2. Safely append the file contents into GITHUB_ENV without exposing it to the log stream
+          echo 'JSON_RESPONSE<<EOF' >> "$GITHUB_ENV"
+          cat webpage_temp.html >> "$GITHUB_ENV"
+          echo 'EOF' >> "$GITHUB_ENV"
+          }
+          echo "FILE $JSON_RESPONSE"
+          echo "This is step 1" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Use that secret output (protected by a mask)
+        run: |
+          echo "the secret number is ${{ steps.sets-a-secret.outputs.secret-number }}"
+          echo "This is step 2 " >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Testing a secret 
+        run: | 
+          GENERATED_SECRET=$((RANDOM))
+          echo "My secret is $GENERATED_SECRET"
 
       - name: Say Hello World
         id: hello
