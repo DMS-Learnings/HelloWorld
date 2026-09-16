@@ -101,6 +101,27 @@ jobs:
     #       - first: Boby
     #         last: Smith
 
+  print-names:
+    runs-on: ubuntu-latest
+    env:
+      last_name: "Smith"
+      first_name: "Mister Smith"
+    steps:
+      -  uses: ./.github/actions/hello-world
+         with:
+           first_name: "Mister Smith"
+           last_name: "Smith"
+
+  # print-names:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: ./.github/actions/hello-world
+  #       with:
+  #         first_name: "Mister Smith"
+  #         last_name: "Smith"
+
+
+
   Test-Matrix:
     runs-on: ubuntu-latest
     env: 
@@ -141,7 +162,7 @@ jobs:
           cat webpage_temp.html >> "$GITHUB_ENV"
           echo 'EOF' >> "$GITHUB_ENV"
           }
-          echo "FILE $JSON_RESPONSE"
+          # echo "FILE $JSON_RESPONSE"
 
       - name: Simulate and Use GITHUB_ARTIFACTS
         run: |
@@ -168,13 +189,6 @@ jobs:
         run: | 
           GENERATED_SECRET=$((RANDOM))
           echo "My secret is $GENERATED_SECRET"
-
-      - name: Say Hello World
-        id: hello
-        uses: ./.github/actions/hello-world
-        with:
-          last_name: "last name first"
-          first_name: "first name last"
 
   build:
     name: testing a job

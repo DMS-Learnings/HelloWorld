@@ -1,0 +1,33 @@
+name: "Reusable Workflow"
+on:
+  workflow_call:
+
+    inputs:
+      config_path:
+        required: true
+        type: string
+    secrets:
+      MY_SECRET_API_KEY:
+        required: true
+
+
+jobs:
+
+  new-reusableworkflow:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with: 
+          config: ${{ inputs.config_path }}
+
+      - name: Echo Information
+        run: |
+          echo "CALLED WORKFLOW IS: ${{ inputs.config_path }}"
+          echo "SECRET ${{ secrets.MY_SECRET_API_KEY }}"
+          if [ ${{ secrets.MY_SECRET_API_KEY }} == "xyz12345" ]; then
+            echo "SECRETS MATCH"
+          else
+            echo "SECRETS DONT MATCH"
+          fi  

@@ -4,6 +4,13 @@ A simple Java project built with Gradle.
 
 [![Run HelloWorld and More](https://github.com/david49er-lang/HelloWorld/actions/workflows/build.yaml/badge.svg)](https://github.com/david49er-lang/HelloWorld/actions/workflows/build.yaml)
 
+## Local testing
+
+- calling reusable workflow with parameters
+    act -W .github/workflows/reuse_workflow.yaml -e event.json  
+- calling reusable workflow with secrets
+ act -W .github/workflows/reuse_workflow.yaml -e event.json --secret-file .secrets
+
 ## Prerequisites
 
 - Java JDK 8 or higher

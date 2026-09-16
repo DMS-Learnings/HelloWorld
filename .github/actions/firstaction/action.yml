@@ -1,0 +1,22 @@
+name: 'firstaction'
+description: 'Testing an action'
+
+inputs:
+  last_name: 
+    description: 'A persons last name'
+    required: false
+    default: 'NOT last name'
+  
+  first_name:
+    description: 'A persons first name'
+    required: false
+    default: 'NOT first name'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Print Name
+      shell: bash
+      run: | 
+        echo "PRINTING last name ${{ inputs.last_name }}"
+        echo "PRINTING first name ${{ inputs.first_name }}"
