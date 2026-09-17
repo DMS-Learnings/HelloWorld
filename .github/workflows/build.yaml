@@ -2,7 +2,7 @@
 # act -P ubuntu-latest=catthehacker/ubuntu:full-22.04 --pull=false --container-architecture linux/arm64 --reuse
 # docker pull catthehacker/ubuntu:full-22.04
 
-name: "build.yaml - Testing"
+name: "BUILD - Testing"
 
 on: workflow_dispatch
 
