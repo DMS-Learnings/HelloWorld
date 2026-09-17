@@ -107,10 +107,21 @@ jobs:
       last_name: "Smith"
       first_name: "Mister Smith"
     steps:
-      -  uses: ./.github/actions/hello-world
-         with:
-           first_name: "Mister Smith"
-           last_name: "Smith"
+      - name: Checkout Repository Code
+        uses: actions/checkout@v5
+ 
+      - name: Running hello workd
+        uses: ./.github/actions/hello-world
+        with:
+          first_name: "Mister Smith"
+          last_name: "Smith"
+
+      - name: New Action
+        uses: ./.github/actions/firstaction
+        with:
+          first_name: "A NEW FIRST NAME"
+          last_name: "A NEW LAST NAME"
+
 
   # print-names:
   #   runs-on: ubuntu-latest

@@ -20,3 +20,9 @@ runs:
       run: | 
         echo "PRINTING last name ${{ inputs.last_name }}"
         echo "PRINTING first name ${{ inputs.first_name }}"
+
+    - name: Print A Message
+      shell: bash
+      run: | 
+        echo "PRINTING PRINTING PRINTING"
+        echo "PRINTING PRINTING PRINTING"
