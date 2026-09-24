@@ -1,0 +1,31 @@
+name: Checking the event on push and pull
+
+on: 
+  push: 
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  isthisapush:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Is This a PULL REQUEST
+        env: 
+          PR: ${{ toJson(github.event) }}
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          echo "PULL_REQUEST: $PR"
+
+      - name: Is This a PUSH
+        env:
+          PS: ${{ toJson(github.event) }}
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          echo "PUSH: $PS"
