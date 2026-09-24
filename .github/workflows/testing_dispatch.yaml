@@ -25,3 +25,9 @@ jobs:
         run: |
           echo "The full application object is: $APP_DATA"
           echo "The app name is: $APP_NAME"
+
+      - name: GitHub Event
+        env: 
+          GITEVENT: ${{ toJson(github.event) }}
+        run: |
+          echo "JSON EVENT: $GITEVENT"  

@@ -10,6 +10,17 @@ A simple Java project built with Gradle.
     act -W .github/workflows/reuse_workflow.yaml -e event.json  
 - calling reusable workflow with secrets
  act -W .github/workflows/reuse_workflow.yaml -e event.json --secret-file .secrets
+- calling repository_dispatch
+
+curl -L \
+  -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer < PAT >" \
+  -H "X-GitHub-Api-Version: 2026-03-10" \
+  https://api.github.com/repos/DMS-Learnings/HelloWorld/dispatches \
+  -d @repo_dispatch.json
+
+
 
 ## Prerequisites
 
