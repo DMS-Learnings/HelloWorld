@@ -20,7 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with: 
-          config: ${{ inputs.config_path }}
+          path: ${{ inputs.config_path }}
 
       - name: Echo Information
         run: |

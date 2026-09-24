@@ -1,0 +1,174 @@
+name: Testing
+
+on:
+  workflow_dispatch:
+    inputs:
+      last_name: 
+        required: false
+        default: calling last name
+        description: This is the last name
+
+      first_name: 
+        required: false
+        default: calling first name
+        description: This is the first name
+
+  push:
+    branches: 
+      - 'main'
+
+  pull_request:
+    types: [ opened ]  
+
+  schedule:
+    - cron: '*/5 * * * *'
+
+  release: 
+    types: [ created ]
+
+env:
+  workflow_env: "This is a workflow ENV"
+  gh_secret: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  firstjob:
+    runs-on: ubuntu-latest
+    outputs:
+      step_output: ${{ steps.creating_variable.outputs.created_variable }}
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: print names
+        run: | 
+          echo "FIRST NAME: ${{ inputs.first_name }}"  
+          echo "LAST NAME: ${{ inputs.last_name }}"
+
+      - name: Used Action
+        id: w_call
+        uses: ./.github/actions/work_call
+        with:  
+          last_name: ${{ inputs.last_name }}
+          first_name: ${{ inputs.first_name }}    
+
+      - name: Print Name
+        run: |
+          echo "RESULTS L_NAME: ${{ steps.w_call.outputs.new_last_name }}"
+          echo "RESULTS F_NAME: ${{ steps.w_call.outputs.new_first_name }}"
+
+      - name: Push event
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          echo "THIS WAS A PUSH EVENT!!!"
+          echo "EVENT NAME ${{ github.event_name }}"
+
+      - name: Pull Request
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          echo "THIS WAS A PULL REQUEST"
+
+      - name: scheduled
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          echo "THIS EVENT WAS SCHEDULED"
+
+      - name: Create GitHub Release
+        if: ${{ github.event_name == 'release' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v1.0.0" --title "Release v1.0.0" --generate-notes
+
+      - name: Creating Variable
+        id: creating_variable
+        run: | 
+          echo "created_variable=I CREATED A VARIABLE" >> "$GITHUB_OUTPUT"
+
+      - name: Printing created variable
+        run: |
+          echo "info: ${{ steps.creating_variable.outputs.created_variable }}"
+
+      - name: Print Environments
+        run: | 
+          echo "workflow ENV: $workflow_env"
+
+  secondjob:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: ['linux','windows']
+        os_version: [1,2,3] 
+
+    env: 
+      secondjob_variable: 'Second Job Variable'
+    # needs: firstjob
+    steps:
+    #   - name: First Job (Non-Matrix)
+    #     run: | 
+    #       echo "OTHER JOB ${{ needs.firstjob.outputs.step_output }}"
+
+      - name: print matrix (Matrix)
+        if: matrix.os != 'windows'
+        run: | 
+          echo "MATRIX: ${{ matrix.os }}"
+
+      # - name: other job (Non-Matrix)
+      #   run: echo "SECOND JOB  ${{ env.secondjob_variable }}"
+
+
+  thirdjob:
+    runs-on: ubuntu-latest
+    steps:
+      - name: build a file
+        run: | 
+          echo "THIS IS A FILE" > file.txt
+          ls -ltr 
+          pwd
+          cat file.txt    
+
+      # - name: upload a file
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: artifact
+      #     path: file.txt
+
+      # - name: Print Secret
+      #   run: | 
+      #     echo "GH SECRET: $gh_secret"
+      #     curl POST https://www.googl.com?sec=$gh_secret
+
+      # - name: Send Secret via Curl
+      #   env:
+      #     MY_SECRET: ${{ secrets.GITHUB_TOKEN }}
+      #   run: |
+      #     RESPONSE=$(curl -X POST https://localhost \
+      #         -H "Content-Type: application/json" \
+      #         -d "{\"secret\": \"$MY_SECRET\"}"
+      #     )
+      #     echo "value1=$RESPONSE" >> "$GITHUB_ENV"
+
+      - name: Results of curl
+        run: | 
+          echo "RESULTS OF CURL: $value1"
+
+      - name: Inspect GitHub Context Payload
+        env:
+          ALL_GITHUB_DATA: ${{ toJSON(github) }}
+          DAVID: "THIS IS DAVID"
+          JOBS_1: ${{ toJSON(job) }}
+          REPOURL: ${{ toJSON(github.repositoryUrl) }}
+        run: |
+          echo "$ALL_GITHUB_DATA"
+          echo "PRINTING ENVIRONMENT - START"
+          env
+          echo "PRINTING ENVIRONMENT - END"
+          echo "needs START"
+          echo "$JOBS_1"
+          echo "needs END"
+          echo "REPOSITORY URL: ${{ github.repositoryUrl }}"
+
+      - name: Check who called
+        if: github.event_name == 'push' && endsWith(github.actor, 'act')
+        run: |
+          echo "We are running at the end"

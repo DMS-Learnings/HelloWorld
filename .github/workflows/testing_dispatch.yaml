@@ -1,0 +1,17 @@
+name: Testing Dispatch
+
+on:
+  repository_dispatch:
+    # This workflow will only run if the event_type matches "cms-publish"
+    types: [this-is-testing-dispatch]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: DISPATCH IS KICKED OFF
+        run: |
+          echo "Building site with updated content..."

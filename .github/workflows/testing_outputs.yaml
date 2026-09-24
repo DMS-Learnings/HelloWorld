@@ -10,9 +10,7 @@ jobs:
     steps:
       - name: random-number-generator
         id: random-number
-        run: |
-          echo "random-id=$(echo $RANDOM)" >> $GITHUB_OUTPUT
+        run: echo "random-id=$RANDOM" >> "$GITHUB_OUTPUT"
 
       - name: print-random-number
-        run: | 
-          echo "RANDOM NUMBER ${{steps.random-number.outputs.random-id}}"
+        run: echo "$RANDOM"

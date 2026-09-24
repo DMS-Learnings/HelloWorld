@@ -6,6 +6,9 @@ name: "BUILD - Testing"
 
 on: workflow_dispatch
 
+env:
+  which_env: "Top Level"
+
 #defaults:
 #  run:
 #    shell: bash
@@ -164,15 +167,15 @@ jobs:
       - name: Set the value in bash
         id: step_one
         run: |
-          {
           # 1. Download the site quietly directly into a temporary file
           curl -sS -L https://sfgate.com -o webpage_temp.html
 
           # 2. Safely append the file contents into GITHUB_ENV without exposing it to the log stream
-          echo 'JSON_RESPONSE<<EOF' >> "$GITHUB_ENV"
-          cat webpage_temp.html >> "$GITHUB_ENV"
-          echo 'EOF' >> "$GITHUB_ENV"
-          }
+          {
+            echo 'JSON_RESPONSE<<EOF'
+            cat webpage_temp.html
+            echo 'EOF'
+          }  >> "$GITHUB_ENV"
           # echo "FILE $JSON_RESPONSE"
 
       - name: Simulate and Use GITHUB_ARTIFACTS
@@ -191,11 +194,6 @@ jobs:
           cat "$GITHUB_ARTIFACTS"
           echo "$GITHUB_ARTIFACTS"
 
-
-      - name: Use that secret output (protected by a mask)
-        run: |
-          echo "the secret number is ${{ steps.sets-a-secret.outputs.secret-number }}"
-  
       - name: Testing a secret 
         run: | 
           GENERATED_SECRET=$((RANDOM))
@@ -221,10 +219,11 @@ jobs:
 
       - name: Set Java 21 as default
         run: |
-          JAVA_21_PATH=$(dirname $(which java))
-          sudo update-alternatives --remove java /usr/bin/java 2>/dev/null || true
-          sudo update-alternatives --install /usr/bin/java java $JAVA_21_PATH/java 1
-          java -version
+          {
+            JAVA_21_PATH="$(dirname "$(which java)")"
+            sudo update-alternatives --remove java /usr/bin/java 2>/dev/null || true
+            sudo update-alternatives --install /usr/bin/java java "$JAVA_21_PATH/java" 1
+          } 
 
       - name: gradle and java versions
         run: |

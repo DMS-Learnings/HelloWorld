@@ -1,0 +1,33 @@
+name: called custom action
+description:  This is a called action
+
+inputs:
+  last_name:
+    required: false
+    default: Blank
+    description: Called Last Name
+  first_name:
+    required: false
+    default: Blank
+    description: Called First Name
+
+outputs:
+  new_last_name:
+    value: ${{ steps.new_name.outputs.l_last_name }}
+
+  new_first_name:
+    value: ${{ steps.new_name.outputs.l_first_name }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Print Called Action
+      run: |
+        echo "CALLED FIRST NAME: ${{ inputs.first_name }}"
+        echo "CALLED LAST NAME: ${{ inputs.last_name }}"
+
+    - name: New Returned Name
+      id: new_name
+      run: |
+        echo "l_first_name=${{ inputs.first_name }} NEW!!!" >> $GITHUB_OUTPUT
+        echo "l_last_name=${{ inputs.first_name }} NEW!!!" >> $GITHUB_OUTPUT
