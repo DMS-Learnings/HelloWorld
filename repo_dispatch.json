@@ -1,0 +1,41 @@
+{
+  "event_type": "this-is-testing-dispatch",
+  "client_payload": {
+    "deployment": {
+      "id": "dep_83921a9c",
+      "environment": "production",
+      "initiated_by": "alex.engineer@company.com",
+      "timestamp": "2026-09-24T15:22:00Z"
+    },
+    "application": {
+      "name": "payment-gateway",
+      "current_version": "v3.14.2",
+      "previous_version": "v3.14.1",
+      "build_status": "success"
+    },
+    "release_details": {
+      "title": "September Security Patch",
+      "critical_fix": true,
+      "jira_tickets": [
+        "SEC-402",
+        "PAY-1195"
+      ]
+    },
+    "artifacts": [
+      {
+        "type": "docker-image",
+        "uri": "gcr.io/my-project/payment-gw:v3.14.2",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "type": "config-map",
+        "uri": "s3://my-bucket/configs/prod-v3.json"
+      }
+    ],
+    "flags": {
+      "skip_db_migration": false,
+      "force_cache_purge": true
+    }
+  }
+}
+
