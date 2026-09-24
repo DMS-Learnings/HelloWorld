@@ -15,3 +15,13 @@ jobs:
       - name: DISPATCH IS KICKED OFF
         run: |
           echo "Building site with updated content..."
+
+      - name: Extract Application Object
+        env:
+          # Converts the application JSON object into a string variable
+          APP_DATA: ${{ toJson(github.event.client_payload.application) }}
+          # Extracts a single string value from the object
+          APP_NAME: ${{ github.event.client_payload.application.name }}
+        run: |
+          echo "The full application object is: $APP_DATA"
+          echo "The app name is: $APP_NAME"
