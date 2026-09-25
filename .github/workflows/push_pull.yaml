@@ -9,6 +9,10 @@ on:
     branches:
       - main
 
+  issues:
+    types: [ opened, closed ]
+
+
 jobs:
   pushorpullrequest:
     runs-on: ubuntu-latest
