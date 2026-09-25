@@ -16,23 +16,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # - name: Is This a PULL REQUEST
-      #   env: 
-      #     PR: ${{ toJson(github) }}
-      #   if: ${{ github.event_name == 'pull_request' }}
-      #   run: |
-      #     echo "PULL_REQUEST: $PR"
-
-      # - name: Is This a PUSH
-      #   env:
-      #     PS: ${{ toJson(github) }}
-      #   if: ${{ github.event_name == 'push' }}
-      #   run: |
-      #     echo "PUSH: $PS"
-
-      - name: Save and Format Full Context
+      - name: Save Full Context
         env:
-          # Pass the context safely into an environment variable to prevent heredoc breaking
           GITHUB_CONTEXT: ${{ toJson(github) }}
           EVENT_TYPE: ${{ github.event_name }}
         run: |
@@ -45,10 +30,16 @@ jobs:
             filename_type="${EVENT_TYPE}_context.json"
           fi
           
-          # 2. Safely output the environment variable to a file using standard bash
+          # 2. Safely output the environment variable to the file
           echo "$GITHUB_CONTEXT" > "$filename_type"
           
-          # 3. Print a clean, readable version to the logs
-          echo "=== START OF FULL UNTRUNCATED CONTEXT ==="
-          cat "$filename_type"
-          echo -e "\n=== END OF FULL UNTRUNCATED CONTEXT ==="
+          # 3. Quoted variable fixes the SC2086 shellcheck warning
+          echo "filename=$filename_type" >> "$GITHUB_OUTPUT"
+        id: context_setup
+
+      - name: Upload Context as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-context-${{ github.event_name }}-${{ github.run_id }}
+          path: ${{ steps.context_setup.outputs.filename }}
+          retention-days: 5  # Optional: automatically deletes the file after 5 days to save storage
