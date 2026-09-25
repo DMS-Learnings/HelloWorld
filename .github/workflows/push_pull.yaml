@@ -31,21 +31,24 @@ jobs:
       #     echo "PUSH: $PS"
 
       - name: Save and Format Full Context
-        env: 
-          event_type: "${{ github.event_name }}"
+        env:
+          # Pass the context safely into an environment variable to prevent heredoc breaking
+          GITHUB_CONTEXT: ${{ toJson(github) }}
+          EVENT_TYPE: ${{ github.event_name }}
         run: |
-          if [ "$event_type" == "push" ]; then
+          # 1. Determine filename based on event type
+          if [ "$EVENT_TYPE" == "push" ]; then
             filename_type="push_context.json"
-          elif [ "$event_type" == "pull_request" ]; then
+          elif [ "$EVENT_TYPE" == "pull_request" ]; then
             filename_type="pull_request_context.json"
+          else
+            filename_type="${EVENT_TYPE}_context.json"
           fi
-          # 1. Save the JSON string cleanly into a workspace file
-          cat << 'EOF' > "$filename_type"
-          ${{ toJson(github) }}
-          EOF
-
-          # 2. Print it to the log using a loop so the runner console doesn't clip long lines
+          
+          # 2. Safely output the environment variable to a file using standard bash
+          echo "$GITHUB_CONTEXT" > "$filename_type"
+          
+          # 3. Print a clean, readable version to the logs
           echo "=== START OF FULL UNTRUNCATED CONTEXT ==="
           cat "$filename_type"
-          echo "=== END OF FULL UNTRUNCATED CONTEXT ==="
-    
+          echo -e "\n=== END OF FULL UNTRUNCATED CONTEXT ==="

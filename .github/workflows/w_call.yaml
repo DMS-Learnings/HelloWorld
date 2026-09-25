@@ -13,15 +13,15 @@ on:
         default: calling first name
         description: This is the first name
 
-  push:
-    branches: 
-      - 'main'
+  # push:
+  #   branches: 
+  #     - 'main'
 
-  pull_request:
-    types: [ opened ]  
+  # pull_request:
+  #   types: [ opened ]  
 
-  schedule:
-    - cron: '*/5 * * * *'
+  # schedule:
+  #   - cron: '*/5 * * * *'
 
   release: 
     types: [ created ]
