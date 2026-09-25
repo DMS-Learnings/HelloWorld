@@ -12,6 +12,8 @@ on:
   issues:
     types: [ opened, closed ]
 
+  issue_comment:
+    types: [created]  
 
 jobs:
   pushorpullrequest:
