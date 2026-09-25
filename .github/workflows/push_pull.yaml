@@ -10,22 +10,42 @@ on:
       - main
 
 jobs:
-  isthisapush:
+  pushorpullrequest:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Is This a PULL REQUEST
-        env: 
-          PR: ${{ toJson(github) }}
-        if: ${{ github.event_name == 'pull_request' }}
-        run: |
-          echo "PULL_REQUEST: $PR"
+      # - name: Is This a PULL REQUEST
+      #   env: 
+      #     PR: ${{ toJson(github) }}
+      #   if: ${{ github.event_name == 'pull_request' }}
+      #   run: |
+      #     echo "PULL_REQUEST: $PR"
 
-      - name: Is This a PUSH
-        env:
-          PS: ${{ toJson(github) }}
-        if: ${{ github.event_name == 'push' }}
+      # - name: Is This a PUSH
+      #   env:
+      #     PS: ${{ toJson(github) }}
+      #   if: ${{ github.event_name == 'push' }}
+      #   run: |
+      #     echo "PUSH: $PS"
+
+      - name: Save and Format Full Context
+        env: 
+          event_type: "${{ github.event_name }}"
         run: |
-          echo "PUSH: $PS"
+          if [ "$event_type" == "push" ]; then
+            filename_type="push_context.json"
+          elif [ "$event_type" == "pull_request" ]; then
+            filename_type="pull_request_context.json"
+          fi
+          # 1. Save the JSON string cleanly into a workspace file
+          cat << 'EOF' > "$filename_type"
+          ${{ toJson(github) }}
+          EOF
+
+          # 2. Print it to the log using a loop so the runner console doesn't clip long lines
+          echo "=== START OF FULL UNTRUNCATED CONTEXT ==="
+          cat "$filename_type"
+          echo "=== END OF FULL UNTRUNCATED CONTEXT ==="
+    
