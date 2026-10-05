@@ -1,0 +1,82 @@
+name: Calling workflow
+
+on:
+  workflow_dispatch:
+    inputs: 
+      last_name: 
+        required: false
+        default: "LAST"
+        description: last name
+
+      first_name:
+        required: false
+        default: "FIRST"
+        description: first name
+
+  push:
+    branches:
+      - master
+
+  pull_request:
+    branches: 
+      - main
+
+defaults:
+  run:
+    shell: bash
+    working-directory: "." 
+
+env:
+  last_name: "calling last name env"
+  first_name: "calling first name env"
+
+jobs:
+  firstjob:
+    runs-on: ubuntu-latest
+    if: ${{ !github.event_name == 'push' }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: first step
+        run: |
+          echo "First Step"  
+
+      - name: call file
+        uses: ./.github/actions/work_call
+        with: 
+          last_name: ${{ env.last_name }}
+          first_name: ${{ env.first_name }}
+
+      - name: call file 2
+        uses: ./.github/actions/work_call
+        id: w_call_1
+        with: 
+          last_name: ${{ inputs.last_name }}
+          first_name: ${{ inputs.first_name }}
+
+      - name: call file 3
+        run: | 
+          echo "RTN LAST NAME: ${{ steps.w_call_1.outputs.returned_last_name }}"
+          echo "RTN FIRST NAME: ${{ steps.w_call_1.outputs.returned_first_name }}"
+
+
+  secondjob:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    env: 
+      my_branch: ${{ github.ref }}
+    steps:
+      - name: Print Branch
+        run: | 
+          echo "PUSH Branch: $my_branch"
+
+  thirdjob:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+    env: 
+      my_branch: ${{ github.ref }}
+    steps:
+      - name: Print Branch For Pull Request
+        run: | 
+          echo "PULL REQUEST Branch: $my_branch"          

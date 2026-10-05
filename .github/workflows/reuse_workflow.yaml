@@ -1,33 +1,65 @@
-name: "Reusable Workflow"
+name: Reusable workflow
+
 on:
   workflow_call:
+    secrets: 
+      GITHUB_TOKEN: 
 
     inputs:
-      config_path:
-        required: true
+      first_name:
+        required: false
+        description: first name
         type: string
-    secrets:
-      MY_SECRET_API_KEY:
-        required: true
 
+      last_name:
+        required: false
+        description: last name
+        type: string
+
+    outputs:
+      new_first_name:
+        value: ${{ jobs.firstjobtwo.outputs.lc_first_name_1 }}
+      new_last_name:
+        value: ${{ jobs.firstjobtwo.outputs.lc_last_name_1 }}
 
 jobs:
-
-  new-reusableworkflow:
+  firstjobtwo: 
     runs-on: ubuntu-latest
-
+    outputs:  
+      lc_last_name_1: ${{ steps.newname.outputs.lc_last_name }}
+      lc_first_name_1: ${{ steps.newname.outputs.lc_first_name }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with: 
-          path: ${{ inputs.config_path }}
-
-      - name: Echo Information
+      - name: Print Secret
+        env:
+          lc_secret: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "CALLED WORKFLOW IS: ${{ inputs.config_path }}"
-          echo "SECRET ${{ secrets.MY_SECRET_API_KEY }}"
-          if [ ${{ secrets.MY_SECRET_API_KEY }} == "xyz12345" ]; then
-            echo "SECRETS MATCH"
-          else
-            echo "SECRETS DONT MATCH"
-          fi  
+          echo "SECRET: ${lc_secret:0:3} ${lc_secret:3:50}"
+
+      - name: Printing Names
+        run: |
+          echo "INPUTS FIRST ${{ inputs.first_name }}"
+          echo "INPUTS LAST ${{ inputs.last_name }}"
+
+      - name: Calc New Name
+        id: newname
+        run: | 
+         echo "lc_last_name=${{ inputs.last_name }} - NEW NAME" >> "$GITHUB_OUTPUT"
+         echo "lc_first_name=${{ inputs.first_name }} - NEW NAME" >> "$GITHUB_OUTPUT"     
+
+      - name: In ReUse
+        run: | 
+         echo "Printing LastName: ${{ steps.newname.outputs.lc_last_name }}"
+         echo "Printing FirstName: ${{ steps.newname.outputs.lc_first_name }}"   
+
+  secondjob:
+    runs-on: ubuntu-latest
+    steps: 
+      - name: checkout 
+        uses: actions/checkout@v4
+
+      - name: Get Information
+        continue-on-error: true
+        run: |
+          echo "FIRSTJOB: "
+          # echo "VARS: ${{ vars.TEST_INSECURE_INPUT }}" 
+          exit 1

@@ -1,33 +1,35 @@
-name: called custom action
-description:  This is a called action
+name: Called workflow
+description:  Used to call a workflow
 
 inputs:
   last_name:
     required: false
-    default: Blank
-    description: Called Last Name
   first_name:
     required: false
-    default: Blank
-    description: Called First Name
 
 outputs:
-  new_last_name:
-    value: ${{ steps.new_name.outputs.l_last_name }}
-
-  new_first_name:
-    value: ${{ steps.new_name.outputs.l_first_name }}
+  returned_last_name:
+    value: ${{ steps.returned_names.outputs.r_last_name }}
+  returned_first_name:
+    value: ${{ steps.returned_names.outputs.r_first_name }}
 
 runs:
   using: 'composite'
-  steps:
-    - name: Print Called Action
-      run: |
-        echo "CALLED FIRST NAME: ${{ inputs.first_name }}"
-        echo "CALLED LAST NAME: ${{ inputs.last_name }}"
+  steps: 
+    - name: called first step
+      shell: bash
+      run: | 
+        echo "In called action"
 
-    - name: New Returned Name
-      id: new_name
-      run: |
-        echo "l_first_name=${{ inputs.first_name }} NEW!!!" >> $GITHUB_OUTPUT
-        echo "l_last_name=${{ inputs.first_name }} NEW!!!" >> $GITHUB_OUTPUT
+    - name: Print Names
+      shell: bash
+      run: | 
+        echo "CALLED FIRST: ${{ inputs.first_name }}"
+        echo "CALLED LAST: ${{ inputs.last_name }}"
+
+    - name: Return Names
+      id: returned_names
+      shell: bash
+      run: | 
+        echo "r_last_name=RETURNED FIRST: ${{ inputs.first_name }} NEW" >> $GITHUB_OUTPUT
+        echo "r_first_name=RETURNED LAST: ${{ inputs.last_name }} NEW" >> $GITHUB_OUTPUT

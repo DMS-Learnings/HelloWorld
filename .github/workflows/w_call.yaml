@@ -1,174 +1,313 @@
-name: Testing
-
-on:
-  workflow_dispatch:
-    inputs:
-      last_name: 
-        required: false
-        default: calling last name
-        description: This is the last name
-
-      first_name: 
-        required: false
-        default: calling first name
-        description: This is the first name
-
-  # push:
-  #   branches: 
-  #     - 'main'
-
-  # pull_request:
-  #   types: [ opened ]  
-
-  # schedule:
-  #   - cron: '*/5 * * * *'
-
-  release: 
-    types: [ created ]
+name: Calling workflow
 
 env:
-  workflow_env: "This is a workflow ENV"
-  gh_secret: ${{ secrets.GITHUB_TOKEN }}
+  last_name: "calling last name env"
+  first_name: "calling first name env"
+  a_secret: ${{ secrets.MY_SECRET_API_KEY }}
+  
+on:
+  workflow_dispatch:
+    inputs: 
+      last_name: 
+        required: false
+        default: "LAST"
+        description: last name
+
+      first_name:
+        required: false
+        default: "FIRST"
+        description: first name
+
+  push:
+    branches:
+      - master
+
+  pull_request:
+    branches: 
+      - main
+
+defaults:
+  run:
+    shell: bash
+    working-directory: "." 
+
 
 jobs:
   firstjob:
     runs-on: ubuntu-latest
-    outputs:
-      step_output: ${{ steps.creating_variable.outputs.created_variable }}
+    if: ${{ !github.event_name == 'push' }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: first step
+        run: |
+          echo "First Step"  
+
+      - name: call file
+        uses: ./.github/actions/work_call
+        with: 
+          last_name: ${{ env.last_name }}
+          first_name: ${{ env.first_name }}
+
+      - name: call file 2
+        uses: ./.github/actions/work_call
+        id: w_call_1
+        with: 
+          last_name: ${{ inputs.last_name }}
+          first_name: ${{ inputs.first_name }}
+
+      - name: call file 3
+        run: | 
+          echo "RTN LAST NAME: ${{ steps.w_call_1.outputs.returned_last_name }}"
+          echo "RTN FIRST NAME: ${{ steps.w_call_1.outputs.returned_first_name }}"
+
+  secondjob:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    env: 
+      my_branch: ${{ github.ref }}
+    steps:
+      - name: Print Branch
+        run: | 
+          echo "PUSH Branch: $my_branch"
+
+  thirdjob:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+    env: 
+      my_branch: ${{ github.ref }}
+    steps:
+      - name: Print Branch For Pull Request
+        run: | 
+          echo "PULL REQUEST Branch: $my_branch"
+
+  fourthjob:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    strategy: 
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        os: ['Windows', 'Ubuntu']
+        version: [ 13,14 ]
+
+        include: 
+          - os: 'macos'
+            version: 15
+
+        exclude: 
+          - os: 'Ubuntu'
+            version: 13
+
+    steps:
+      - name: Print Matrix
+        run: | 
+          echo "MATRIX: ${{ matrix.os }} AND ${{ matrix.version }}"   
+
+  fifthjob:
+    runs-on: ubuntu-latest
+    env: 
+      job_env: " JOB ENV "
+    steps:
+      - name: Print Github
+        env: 
+          step_env: " STEP ENV "
+        run: | 
+          echo "GITHUB event_name: ${{ github.event_name }}"
+          echo "GITHUB event_name: ${{ github.ref }}"
+          echo "INPUTS: ${{ inputs.first_name }}"
+          echo "INPUTS: ${{ inputs.last_name }}"
+          echo "JOB ENV: $job_env"
+          echo "STEP_ENV: $step_env" 
+          
+      - name: Printing Secrets
+        env: 
+          LC_SECRET: ${{ secrets.MY_SECRET_API_KEY }}
+        run: |
+          echo "Local Secret: ${LC_SECRET:0:5}"
+          echo "REPO VARIABLE: ${{ vars.REPO_VARIABLE }}"
+
+  sixthjob:
+    runs-on: ubuntu-latest
+    if: false
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+
+      - name: create artifact
+        run: |
+          echo "FAKE ARTIFACT" > fake_artifact.txt
+
+      - name: upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-fake-artifact
+          path: fake_artifact.txt
+
+      - name: download artifact
+        uses: actions/download-artifact@v4
+        with: 
+          name: my-fake-artifact
+
+  cachejoba: 
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+
+      - name: Print some info
+        run: |
+          echo "RUNNER OS: ${{ runner.os }}"
+          echo "HASH FILE: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}"
+
+      - name: Cache Node Modules 
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm # 👈 The directory on the runner you want to save/restore
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }} # 👈 The unique identifier for this cache
+          restore-keys: | # 👈 Fallbacks if an exact match isn't found
+            ${{ runner.os }}-node-
+
+      - name: Install Dependencies
+        run: npm ci
+  getcontainer:
+    runs-on: ubuntu-latest
+    
+    # 1. Main Job Container
+    container:
+      image: node:18
+
+    # 2. Sidecar Services (This must be defined for job.services to have data!)
+    services:
+      postgres-db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: my_test_db
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
 
     steps:
       - name: checkout
         uses: actions/checkout@v4
 
-      - name: print names
-        run: | 
-          echo "FIRST NAME: ${{ inputs.first_name }}"  
-          echo "LAST NAME: ${{ inputs.last_name }}"
-
-      - name: Used Action
-        id: w_call
-        uses: ./.github/actions/work_call
-        with:  
-          last_name: ${{ inputs.last_name }}
-          first_name: ${{ inputs.first_name }}    
-
-      - name: Print Name
+      - name: Get Information
+        if: false
         run: |
-          echo "RESULTS L_NAME: ${{ steps.w_call.outputs.new_last_name }}"
-          echo "RESULTS F_NAME: ${{ steps.w_call.outputs.new_first_name }}"
+          echo "OS "
+          cat /etc/os-release
+          echo "OS "  
 
-      - name: Push event
-        if: ${{ github.event_name == 'push' }}
+      # 3. Print Services Information
+      - name: Print Services Information
+        if: false
+        env: 
+          job_service: ${{ toJson(job.services) }}
         run: |
-          echo "THIS WAS A PUSH EVENT!!!"
-          echo "EVENT NAME ${{ github.event_name }}"
+          echo "SERVICES START"
+          echo "$job_service"
+          echo "SERVICES END"
 
-      - name: Pull Request
-        if: ${{ github.event_name == 'pull_request' }}
-        run: |
-          echo "THIS WAS A PULL REQUEST"
-
-      - name: scheduled
-        if: ${{ github.event_name == 'schedule' }}
-        run: |
-          echo "THIS EVENT WAS SCHEDULED"
-
-      - name: Create GitHub Release
-        if: ${{ github.event_name == 'release' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "v1.0.0" --title "Release v1.0.0" --generate-notes
-
-      - name: Creating Variable
-        id: creating_variable
-        run: | 
-          echo "created_variable=I CREATED A VARIABLE" >> "$GITHUB_OUTPUT"
-
-      - name: Printing created variable
-        run: |
-          echo "info: ${{ steps.creating_variable.outputs.created_variable }}"
-
-      - name: Print Environments
-        run: | 
-          echo "workflow ENV: $workflow_env"
-
-  secondjob:
+  printjob:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        os: ['linux','windows']
-        os_version: [1,2,3] 
+    steps: 
+      - name: Print Job
+        env: 
+          myjob: ${{toJson(runner)}}
+        run: |
+          echo "RUNNER: $myjob"
 
+      - name: Print Repository Context
+        uses: actions/github-script@v7
+        with:
+          script: |
+            console.log(context.repo);
+
+      - name: Print Full GitHub Context
+        uses: actions/github-script@v7
+        with:
+          script: |
+            console.log(JSON.stringify(context, null, 2));
+
+      - name: Print Environment Files
+        run: |
+          echo "GITHUB_WORKSPACE: $GITHUB_WORKSPACE"
+
+  testru:
+    uses: ./.github/workflows/reuse_workflow.yaml
+    secrets:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    with: 
+      first_name: ${{ inputs.first_name }}
+      last_name: ${{ inputs.last_name }}
+
+  consumeoutput:
+    runs-on: ubuntu-latest
+    needs: testru
+    steps:
+      - name: Output
+        run: | 
+          echo "FIRST FROM CALLER: ${{ needs.testru.outputs.new_first_name }}"
+          echo "LAST FROM CALLER: ${{ needs.testru.outputs.new_last_name }}"
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Print Output Variable
+        env: 
+          LC_VAR: ${{vars.REPO_VARIABLE}}
+        run: | 
+          echo "REPOSITORY Variable: $LC_VAR"
+
+  checkstatus:
+    runs-on: ubuntu-latest
     env: 
-      secondjob_variable: 'Second Job Variable'
-    # needs: firstjob
+      my_env: "ENVIRONMENT VALUE"
     steps:
-    #   - name: First Job (Non-Matrix)
-    #     run: | 
-    #       echo "OTHER JOB ${{ needs.firstjob.outputs.step_output }}"
-
-      - name: print matrix (Matrix)
-        if: matrix.os != 'windows'
-        run: | 
-          echo "MATRIX: ${{ matrix.os }}"
-
-      # - name: other job (Non-Matrix)
-      #   run: echo "SECOND JOB  ${{ env.secondjob_variable }}"
-
-
-  thirdjob:
+      - name: Get information
+        run: |
+          echo "PRINTING MY_ENV: $my_env"
+          echo "PRINTING MY_ENV: ${{env.my_env}}"
+ 
+  process-issue:
     runs-on: ubuntu-latest
     steps:
-      - name: build a file
-        run: | 
-          echo "THIS IS A FILE" > file.txt
-          ls -ltr 
-          pwd
-          cat file.txt    
-
-      # - name: upload a file
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: artifact
-      #     path: file.txt
-
-      # - name: Print Secret
-      #   run: | 
-      #     echo "GH SECRET: $gh_secret"
-      #     curl POST https://www.googl.com?sec=$gh_secret
-
-      # - name: Send Secret via Curl
-      #   env:
-      #     MY_SECRET: ${{ secrets.GITHUB_TOKEN }}
-      #   run: |
-      #     RESPONSE=$(curl -X POST https://localhost \
-      #         -H "Content-Type: application/json" \
-      #         -d "{\"secret\": \"$MY_SECRET\"}"
-      #     )
-      #     echo "value1=$RESPONSE" >> "$GITHUB_ENV"
-
-      - name: Results of curl
-        run: | 
-          echo "RESULTS OF CURL: $value1"
-
-      - name: Inspect GitHub Context Payload
+      - name: Safely write untrusted input to GITHUB_ENV
         env:
-          ALL_GITHUB_DATA: ${{ toJSON(github) }}
-          DAVID: "THIS IS DAVID"
-          JOBS_1: ${{ toJSON(job) }}
-          REPOURL: ${{ toJSON(github.repositoryUrl) }}
+          # 1. Map the untrusted input safely into a step-level environment variable first
+          UNTRUSTED_INPUT: ${{ github.event.inputs.last_name }}
         run: |
-          echo "$ALL_GITHUB_DATA"
-          echo "PRINTING ENVIRONMENT - START"
-          env
-          echo "PRINTING ENVIRONMENT - END"
-          echo "needs START"
-          echo "$JOBS_1"
-          echo "needs END"
-          echo "REPOSITORY URL: ${{ github.repositoryUrl }}"
+          # 2. Generate a random or unique delimiter to prevent delimiter-guessing attacks
+          EOF=$(dd if=/dev/urandom bs=15 count=1 2>/dev/null | base64)
+          
+          # 3. Write the opening delimiter to the file
+          echo "ISSUE_TITLE<<$EOF" >> "$GITHUB_ENV"
+          
+          # 4. Stream the variable content cleanly into the file
+          echo "$UNTRUSTED_INPUT" >> "$GITHUB_ENV"
+          
+          # 5. Close the delimiter block
+          echo "$EOF" >> "$GITHUB_ENV"
 
-      - name: Check who called
-        if: github.event_name == 'push' && endsWith(github.actor, 'act')
+      - name: Safely use the variable in a later step
         run: |
-          echo "We are running at the end"
+          # Now it is safely contained inside the $ISSUE_TITLE environment variable
+          echo "The sanitized issue title is: $ISSUE_TITLE"
+          echo "ENV SECRET: ${a_secret:0:4}"
+  
+      - name: Generate Workflow Annotations
+        run: |
+          echo "::error file=w_call.yaml,line=3,title=Syntax Error::Missing semicolon"
+          echo "::warning file=package.json,line=12,title=Deprecation::Upgrade Node version"
+          echo "::notice file=README.md,line=1::Please update the documentation version"
+          echo "::debug::This is a hidden debug message that only shows if step debugging is enabled"
+
+      - name: Disable workflow commands
+        run: |
+          echo '::warning:: This is a warning message, to demonstrate that commands are being processed.'
+          stopMarker=$(uuidgen)
+          echo "::stop-commands::$stopMarker"
+          echo '::warning:: This will NOT be rendered as a warning, because stop-commands has been invoked.'
+          echo "::$stopMarker::"
+          echo '::warning:: This is a warning again, because stop-commands has been turned off.'

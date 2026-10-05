@@ -1,0 +1,30 @@
+name: Testing input workflows
+
+on:
+  workflow_dispatch:
+    inputs:
+      is_string:
+        type: string
+      is_boolean:
+        type: boolean
+      is_option:
+        type: choice
+        options:
+          - option_1
+          - option_2
+          - option_3
+      is_environment:
+        type: environment
+      is_number:
+        type: number
+
+
+jobs:
+  job_1:
+    name: "This is job_1"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Just a test
+        run: | 
+          echo "This is just a test"
+

@@ -1,0 +1,48 @@
+{
+  "action": "opened",
+  "number": 42,
+  "pull_request": {
+    "number": 42,
+    "state": "open",
+    "title": "Feature: Add OIDC deployment workflow",
+    "user": {
+      "login": "octocat"
+    },
+        "user": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/329723339?v=4",
+          "events_url": "https://api.github.com/users/DMS-Learnings/events{/privacy}",
+          "followers_url": "https://api.github.com/users/DMS-Learnings/followers",
+          "following_url": "https://api.github.com/users/DMS-Learnings/following{/other_user}",
+          "gists_url": "https://api.github.com/users/DMS-Learnings/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/DMS-Learnings",
+          "id": 329723339,
+          "login": "DMS-Learnings",
+          "node_id": "O_kgDOE6ctyw",
+          "organizations_url": "https://api.github.com/users/DMS-Learnings/orgs",
+          "received_events_url": "https://api.github.com/users/DMS-Learnings/received_events",
+          "repos_url": "https://api.github.com/users/DMS-Learnings/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/DMS-Learnings/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/DMS-Learnings/subscriptions",
+          "type": "abot",
+          "url": "https://api.github.com/users/DMS-Learnings",
+          "user_view_type": "public"
+        },
+    "head": {
+      "ref": "feature-branch-name",
+      "sha": "1111111111111111111111111111111111111111",
+      "repo": {
+        "full_name": "your-username/your-repo-name"
+      }
+    },
+    "base": {
+      "ref": "main",
+      "sha": "0000000000000000000000000000000000000000",
+      "repo": {
+        "full_name": "your-username/your-repo-name"
+      }
+    }
+  }
+}
+
