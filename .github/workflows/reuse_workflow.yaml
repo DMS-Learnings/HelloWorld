@@ -62,4 +62,3 @@ jobs:
         run: |
           echo "FIRSTJOB: "
           # echo "VARS: ${{ vars.TEST_INSECURE_INPUT }}" 
-          exit 1

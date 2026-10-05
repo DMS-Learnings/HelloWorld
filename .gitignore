@@ -1,2 +1,6 @@
 .secrets
 .vars
+.cache/
+.artifacts/
+node_modules
+
