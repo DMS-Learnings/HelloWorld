@@ -1,0 +1,12 @@
+name: 'Hello Docker Action'
+description: 'Greets the user using a containerized script'
+inputs:
+  last_name:
+    description: 'Who to greet'
+    required: true
+    default: 'World'
+runs:
+  using: 'docker'
+  image: docker://nginx
+  args:
+    - ${{ inputs.last_name }}

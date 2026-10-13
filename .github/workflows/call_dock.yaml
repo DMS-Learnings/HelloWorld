@@ -1,0 +1,13 @@
+name: For testing calling docker file 
+
+on:
+  workflow_dispatch:
+
+jobs:
+  call_my_docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hope this works
+        uses: ./.github/actions/docker_call
+        with:
+          last_name: "Last name jersey"

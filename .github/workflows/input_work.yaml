@@ -18,7 +18,6 @@ on:
       is_number:
         type: number
 
-
 jobs:
   job_1:
     name: "This is job_1"

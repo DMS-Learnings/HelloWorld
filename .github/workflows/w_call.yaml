@@ -107,6 +107,7 @@ jobs:
 
   fifthjob:
     runs-on: ubuntu-latest
+    if: ${{ false }}
     env: 
       job_env: " JOB ENV "
     steps:
@@ -152,6 +153,7 @@ jobs:
 
   cachejoba: 
     runs-on: ubuntu-latest
+    if: ${{ false }}
     steps:
       - name: checkout code
         uses: actions/checkout@v4
@@ -281,14 +283,12 @@ jobs:
           # 2. Generate a random or unique delimiter to prevent delimiter-guessing attacks
           EOF=$(dd if=/dev/urandom bs=15 count=1 2>/dev/null | base64)
           
-          # 3. Write the opening delimiter to the file
-          echo "ISSUE_TITLE<<$EOF" >> "$GITHUB_ENV"
-          
-          # 4. Stream the variable content cleanly into the file
-          echo "$UNTRUSTED_INPUT" >> "$GITHUB_ENV"
-          
-          # 5. Close the delimiter block
-          echo "$EOF" >> "$GITHUB_ENV"
+          # 3. Group and stream the delimiter block cleanly to GITHUB_ENV
+          {
+            echo "ISSUE_TITLE<<$EOF"
+            echo "$UNTRUSTED_INPUT"
+            echo "$EOF"
+          } >> "$GITHUB_ENV"
 
       - name: Safely use the variable in a later step
         run: |
@@ -311,3 +311,11 @@ jobs:
           echo '::warning:: This will NOT be rendered as a warning, because stop-commands has been invoked.'
           echo "::$stopMarker::"
           echo '::warning:: This is a warning again, because stop-commands has been turned off.'
+  
+  printvars:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print all GitHub default environment variables
+        run: |
+          echo "--- Listing all GITHUB_ environment variables ---"
+          env | grep '^GITHUB_' | sort
